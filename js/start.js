@@ -7,7 +7,7 @@ import { startLevel } from './rules.js';
 import { dayMinutes } from './planner.js';
 import { today } from './time.js';
 import { readMeta, writeMeta } from './db.js';
-import { ready } from './sync.js';
+import { ready, account } from './sync.js';
 import { accountSheet, openBackup } from './settings.js';
 import { draw, open } from './app.js';
 
@@ -44,7 +44,7 @@ export const reasonLines = all => { const swaps = all.filter(r => r[0] === 'swap
 
 const SCREEN = {
   welcome: () => h`<section class="hello"><img src="img/petals/poster-hug-set-far.jpg" alt=""><h1>${t('welcome')}</h1><p>${t('welcomeText')}</p></section>
-    <div class="stack">${pills('lang', [['en', 'English'], ['ru', 'Русский']], document.documentElement.lang)}<p class="muted">${t('installFirst')}</p>${ready ? h`<button class="link" data-do="login">${t('haveAccount')}</button>` : ''}<button class="link" data-do="import">${t('haveBackup')}</button><input type="file" accept="application/json,.json" data-field="file" hidden></div>`,
+    <div class="stack">${pills('lang', [['en', 'English'], ['ru', 'Русский']], document.documentElement.lang)}<p class="muted">${t('installFirst')}</p><button class="link" data-do="import">${t('haveBackup')}</button><input type="file" accept="application/json,.json" data-field="file" hidden></div>`,
   goals: () => h`<div class="stack">${['strength', 'muscle', 'calisthenics', 'health'].map(g => option('goals', g, t(`goal-${g}`), me.goals.includes(g), '', me.goals.includes(g) ? me.goals.indexOf(g) + 1 : null))}</div>`,
   experience: () => one('experience', ['new', 'some', 'years']),
   pause: () => one('pause', ['none', 'weeks', 'months', 'year']),
@@ -86,7 +86,11 @@ export default {
       ${name !== 'welcome' ? h`<div><h1>${t(`q-${name}`)}</h1>${t(`q-${name}-note`) && h`<p class="muted">${t(`q-${name}-note`)}</p>`}</div>` : ''}
       <div class="stack">${SCREEN[name]()}</div>`;
   },
-  dock: () => h`<button class="main" data-do="next" ${answered() ? '' : 'disabled'}>${t(STEPS[step] === 'plan' ? 'usePlan' : STEPS[step] === 'welcome' ? 'letsGo' : 'next')}</button>`,
+  dock: () => {
+    const next = h`<button class="main" data-do="next" ${answered() ? '' : 'disabled'}>${t(STEPS[step] === 'plan' ? 'usePlan' : STEPS[step] === 'welcome' ? 'letsGo' : 'next')}</button>`;
+    if (STEPS[step] !== 'welcome' || !ready) return next;
+    return account() ? h`<p class="dock-note" role="status">${t('signedIn', account().email)}</p>${next}` : h`<div class="dock-two"><button class="soft" data-do="login">${t('logIn')}</button>${next}</div>`;
+  },
   field(name, value, event) {
     if (name === 'file') { const f = event.target.files[0]; event.target.value = ''; if (f) openBackup(f); return; }
     const n = readNumber(value);

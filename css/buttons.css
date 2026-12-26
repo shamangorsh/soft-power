@@ -1,0 +1,9 @@
+/* The big button of the main page: round milk glass with a white line, the photo shines through.
+   A long text gets a wider button, so the words keep air at the round ends. (The sunset page keeps its own white button.) */
+main .poster:is(.ball.long, .stretch.long, .floor.set, .back, .hug) .go {
+  width: auto; min-width: 218px; max-width: calc(100% - 24px); padding: 6px 30px; border-radius: 999px;
+  border: 1.5px solid rgb(255 255 255 / .9); background: rgb(255 255 255 / .58); color: #4b0a22;
+  -webkit-backdrop-filter: blur(12px) saturate(1.25); backdrop-filter: blur(12px) saturate(1.25); box-shadow: 0 8px 24px rgb(75 10 34 / .2);
+  &:active { background: rgb(255 255 255 / .78); }
+  &:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+}

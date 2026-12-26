@@ -1,0 +1,35 @@
+/* Dotted title (js/dots.js draws the dots): a slanted script font made of small round white dots, like a light board */
+main .poster.dots h1 {
+  position: relative; --dot: #fff; --dot-rows: 38; --dot-bold: .03;
+  font-family: "Pinyon Script", "Great Vibes", "Snell Roundhand", var(--serif); font-style: normal; font-weight: 400; letter-spacing: 0;
+  &.dotted { color: transparent; }
+}
+/* the script font has no Russian letters: Russian gets a similar one */
+[lang=ru] main .poster.dots h1 { font-family: "Great Vibes", var(--serif); --dot-bold: .035; }
+/* the same place and size for all five days: the line of the title is lower than the letters, so the block keeps its height and its center line;
+   the date stands lower, with clear air under the tail of the y */
+main .poster.dots:is(.ball.long, .stretch.long, .floor.set, .back, .hug) {
+  /* the block is as tall as its tallest text (before a workout), so every state has the same center line */
+  .title { margin-top: 4px; min-height: calc(var(--big) * .8 + 66px); }
+  /* the letters are a little smaller and 6 px lower than their line, so the capital letter keeps a clear distance from the top row */
+  &:has([data-do=start], [data-do=continue]) { .title h1 { font-size: calc(var(--big) * .85); line-height: calc(var(--big) * .8); transform: translateY(6px); } .date { margin-top: 27px; } }
+  &:not(:has([data-do=start], [data-do=continue])) { .title h1 { font-size: calc(var(--small) * 1.1); line-height: .82; } .date { margin-top: 20px; } }
+}
+/* white dots with a soft light, and a dark red shade around them so they stay easy to read on the pink wall and on the white ball */
+main .poster.dots h1 canvas { filter: drop-shadow(0 0 3px rgb(255 255 255 / .55)) drop-shadow(0 0 8px rgb(75 10 34 / .45)) drop-shadow(0 2px 16px rgb(75 10 34 / .3)); }
+/* the Russian script font is taller: a little smaller, the line keeps its height */
+[lang=ru] main .poster.dots:is(.ball.long, .stretch.long, .floor.set, .back, .hug):has([data-do=start], [data-do=continue]) .title h1 { font-size: calc(var(--big) * .8); }
+/* A SPACE BETWEEN HER AND THE BUTTON. These photos are taken "from farther away" (poster-...-far.jpg, made by
+   art-originals/soft-power-petals/zoom_out.py): in every one her body ends at the same height, 79% of the photo.
+   The photo stands so that this line is 16 px above the button, on every phone. The rest photos (class hug) follow the same rule.
+   The numbers: the part of the photo under her is 21% of its height = 37.33% of the phone's width. 100cqw is the width
+   without the 16 px at each side, so that is 37.33cqw + 11.95 px. Button + row of days + 16 px = 118 px. 11.95 - 118 = -106.05.
+   100% = the photo sits on its bottom edge; the rest pushes it down. min(0px, ...): never so far that the wall ends below the top edge. */
+main .poster.dots:is(.ball.long, .stretch.long, .back, .hug) > img { height: 100%; object-position: 50% min(0px, calc(100% + 37.33cqw - 106.05px)); }
+/* without the row of days (open workout, rest day) the button stands at the same height as with it, so the space stays */
+main .poster.dots:is(.stretch.long, .back, .hug) .go:last-child { margin-bottom: 48px; }
+/* wide and short phones: the photo is bigger there, so the block gets taller and her head stays under the words */
+main .poster.dots:is(.ball.long, .stretch.long, .back, .hug) { min-height: max(596px, calc(min(100vw, 480px) * 1.024 + 215px)); }
+/* a very short phone: the block is lower, so the whole button stands above the menu */
+@media (max-height: 600px) { main .poster.dots:is(.ball.long, .stretch.long, .back, .hug) { min-height: 520px; } main .poster.floor.set { min-height: 520px; } }
+@media (min-height: 601px) and (max-height: 660px) { main .poster.dots:is(.ball.long, .stretch.long, .back, .hug) { min-height: calc(100dvh - 58px - env(safe-area-inset-bottom)); } } /* the line under the name of the day stands above the menu */

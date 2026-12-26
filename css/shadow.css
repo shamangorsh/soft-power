@@ -1,0 +1,19 @@
+/* MAIN PAGE with the shadow photo: evening sky, dark figure, white words on the warm ground */
+main .poster.shadow {
+  color: #fff; min-height: 610px;
+  & > img { filter: none; object-position: 50% 0; }
+  &::after { background: linear-gradient(#fff 46%, rgb(212 178 170) 64%, rgb(222 200 194)); }
+  & :focus-visible { outline-color: #fff; } .hero-top :focus-visible { outline-color: #2a1712; }
+  .hero-top button { color: #2a1712; font-weight: 650; }
+  .title { margin-top: auto; }
+  h1 { margin: 0; text-align: center; font-size: min(31cqw, 140px); line-height: .92; text-shadow: 0 0 30px rgb(70 20 12 / .45); }
+  &:not(:has([data-do=start], [data-do=continue])) h1 { font-size: min(17cqw, 80px); }
+  .date, .facts { color: #fff; text-shadow: 0 0 10px rgb(60 18 10 / .5); }
+  .go { width: 100%; background: #fff; color: #2a1712; } .go:active { background: #f3e7e2; } .go:last-child { margin-bottom: 18px; }
+  .days { margin-top: 2px; } .days button { text-shadow: none; }
+}
+[data-theme=dark] main .poster.shadow > img { filter: brightness(.88); }
+[data-theme=dark] main .poster.shadow .hero-top button { color: #1c0e0a; }
+@media (max-height: 740px) { main .poster.shadow { min-height: 500px; & > img { object-position: 50% 36%; } &::after { background: linear-gradient(#fff 36%, rgb(178 140 134) 56%, rgb(222 200 194)); } } main .poster.shadow h1 { font-size: 92px; } }
+/* the boxes of the week in the sunset colors */
+main .screen:has(.shadow) .strip li:not(.later, .next) { --box: #a5512f; }

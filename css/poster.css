@@ -1,0 +1,91 @@
+/* The main page is a poster: one flash photo, the words on the pink wall */
+main .poster {
+  --wine: #4b0a22; color: var(--wine); min-height: 596px; padding-bottom: 0;
+  & > img { filter: none; object-position: 50% 62%; }
+  &::after { background: linear-gradient(#fff 88%, rgb(120 98 104) 97%); }
+  & :focus-visible { outline-color: var(--wine); }
+  .hero-top button { font-weight: 680; }
+  h1 { margin: 0; text-align: center; font-size: min(35cqw, 160px); line-height: .9; text-shadow: none; }
+  &:not(:has([data-do=start], [data-do=continue])) .title h1 { font-size: min(18cqw, 84px); }
+  .date, .facts { text-align: center; font-size: 15px; font-weight: 600; text-shadow: none; } .date { margin-top: 8px; font-weight: 750; } .date::first-letter { text-transform: uppercase; }
+  .go { width: 218px; min-height: 54px; margin: 14px auto 0; background: var(--wine); color: #fff; } .go:active { background: #6a1836; } .go:last-child { margin-bottom: auto; }
+  .days { margin-top: auto; color: #fff; } .days button { text-shadow: 0 0 8px rgb(40 15 25 / .6); }
+}
+main .poster.ball .title { margin-top: 39%; }
+main .poster.stretch { & > img { object-position: 50% 100%; } .title { margin-top: -8px; } h1 { font-size: min(33cqw, 150px); } .go { margin-top: auto; } .days { margin-top: 0; } }
+main .poster.stretch:not(:has([data-do=start], [data-do=continue])) h1 { font-size: min(18cqw, 84px); }
+[data-theme=dark] main .poster > img { filter: brightness(.88); }
+/* long stretch on the floor: words on the white wall, button on the floor */
+main .poster.floor {
+  --wine: #1f333c; &::after { background: linear-gradient(#fff 84%, rgb(120 132 138) 96%); }
+  .title { margin-top: 13%; } h1 { font-size: min(39cqw, 176px); } .go { margin-top: auto; } .go:active { background: #34505c; } .days { margin-top: 8px; } .days button { text-shadow: 0 0 8px rgb(15 30 36 / .6); }
+}
+/* the floor stretch in the pink room: the same dark red as Ball and Stretch */
+main .poster.floor.set { --wine: #4b0a22; &::after { background: linear-gradient(#fff 84%, rgb(120 98 104) 97%); } .go:active { background: #6a1836; } .days button { text-shadow: 0 0 8px rgb(40 15 25 / .6); } }
+/* the woman with long hair sits a little higher in the photo */
+main .poster.stretch.long { & > img { object-position: 50% 50%; } .title { margin-top: -10px; } }
+/* without the row of days (open workout, rest day) the button stays in the same place, on the floor */
+main .poster:is(.stretch, .floor) .go:last-child { margin-bottom: 52px; }
+/* fourth day (backbend) and fifth day (she hugs the ball). Words on the wall above her head, button on the floor */
+main .poster:is(.hug, .back) {
+  & > img { object-position: 50% 80%; } .title { margin-top: -10px; }
+  .go { margin-top: auto; } .go:last-child { margin-bottom: 52px; } .days { margin-top: 0; }
+}
+/* first day: words at the top, over the ball; the button is on the floor, under her */
+main .poster.ball.long {
+  & > img { object-position: 50% 100%; } .title { margin-top: -10px; }
+  .go { margin-top: auto; } .go:last-child { margin-bottom: 48px; } .days { margin-top: 0; }
+}
+main .poster .facts { text-wrap: balance; }
+/* the backbend sits a little higher */
+main .poster.back > img { object-position: 50% 100%; }
+/* six or seven workouts: all day names stay in one row */
+main .poster .days:has(:nth-child(6)) button { flex: 1 0 auto; min-width: 0; padding: 0 6px; }
+/* ONE text size and ONE place for all five days (change it only here): the big day name, and the smaller title "Done for today!", "Rest day" */
+main .poster:is(.ball.long, .stretch.long, .floor.set, .back, .hug) {
+  --big: min(30cqw, 136px); --small: min(13.5cqw, 62px); .date { margin-top: 4px; }
+  /* every block has the height of the big one and its words in the middle, so all blocks sit on one center line */
+  .title { display: flex; flex-direction: column; justify-content: center; margin-top: -10px; min-height: calc(var(--big) * .9 + 46px); }
+  &:has([data-do=start], [data-do=continue]) .title h1 { font-size: var(--big); }
+  &:not(:has([data-do=start], [data-do=continue])) .title h1 { font-size: var(--small); }
+}
+@media (max-height: 740px) { main .poster:is(.ball.long, .stretch.long, .floor.set, .back, .hug) { --big: 92px; } }
+/* book and gear wheel: the same round milk-glass buttons as on the other pages (css/style.css) */
+[data-theme=dark] main .poster .hero-top .glass { color: #efc3cd; }
+main .poster .hero-top { margin: 14px 0 -14px; } /* the same height as on the other pages */
+main .poster .title h1 { position: relative; top: 7px; } /* free from the round buttons; the date stays in its place, over her head */
+/* weight block: a thing from the pink room, dark red words on the wall */
+main .stones { color: #4b0a22; } [data-theme=dark] main .stones > img { filter: brightness(.88); }
+/* "In this workout": words on the wall, training things on the floor under them. Day A red, Day B pink, Day C yellow, then again.
+   Only the empty wall gets longer with a long list (two layers of one photo); the floor with the things always keeps its size. */
+main .screen:has(.poster) { container-type: inline-size; }
+main .words[class*=list-] {
+  /* Everything here is measured from the width of this block itself (percent, not screen units), so the two layers
+     always fit together, also on a wide screen where the page is narrower than the window.
+     The free place for the floor under the list: 44.3% of the width */
+  padding-bottom: calc(44.3% + 14px);
+  /* the wall: the top 70% of the photo, as tall as the whole block */
+  &::before { content: ''; position: absolute; z-index: -1; inset: 0; background: var(--photo) top / 100% 142.86% no-repeat; }
+  /* the floor: the end of the photo in its real shape, it fades softly into the wall. The lowest strip of the photo (9% of the width) is cut off */
+  &::after { inset: auto 0 0; height: auto; aspect-ratio: 1 / .675; transform: translateY(13.33%); mix-blend-mode: normal; background: var(--photo) bottom / 100% auto no-repeat; mask: linear-gradient(transparent, #000 20%); -webkit-mask: linear-gradient(transparent, #000 20%); }
+  & h2, & li, & .line { text-shadow: none; }
+  /* the red room (a lighter red than the first one) */
+  &.list-red { --photo: url(../img/petals/list-red-2.jpg); }
+  &.list-pink { --photo: url(../img/petals/list-pink.jpg); }
+  &.list-yellow { --photo: url(../img/petals/list-yellow.jpg); }
+  &:is(.list-pink, .list-yellow) { color: #4b0a22; & :focus-visible { outline-color: #4b0a22; } }
+  /* the rings hang on the right, so the title and the list stay on the left */
+  &.list-pink { h2 { max-width: 66%; } li:nth-child(n) { max-width: 60%; margin-left: 0; text-align: left; } }
+}
+[data-theme=dark] main .words[class*=list-]::before, [data-theme=dark] main .words[class*=list-]::after { filter: brightness(.94); }
+
+/* SOFT EDGE: the bottom of the photo melts into the page, so there is no hard line above "This week".
+   The names of the days stand on this soft part and take the color of the page words: dark on the light page, light on the dark page. */
+main .poster:is(.ball.long, .stretch.long, .floor.set, .back, .hug, .shadow) {
+  --melt: var(--page); border-bottom: 0; /* no line under the photo: it would cut the soft edge */
+  &::before { content: ''; position: absolute; z-index: 0; inset: auto 0 -1px; height: 93px; pointer-events: none;
+    background: linear-gradient(transparent, color-mix(in srgb, var(--melt) 9%, transparent) 20%, color-mix(in srgb, var(--melt) 34%, transparent) 44%, color-mix(in srgb, var(--melt) 68%, transparent) 68%, color-mix(in srgb, var(--melt) 92%, transparent) 86%, var(--melt) 96%); }
+  .days { position: relative; color: var(--wine); } .days button { text-shadow: none; font-weight: 550; } .days [aria-pressed=true] { font-weight: 750; }
+  &.shadow .days { color: #2a1712; }
+}
+[data-theme=dark] main .poster:is(.ball.long, .stretch.long, .floor.set, .back, .hug, .shadow) .days { color: #f3e9ea; }

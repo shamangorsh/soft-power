@@ -22,7 +22,7 @@ export default {
   newVersion: 'A new version is ready. You will see it next time.',
 
   // ---------- first questions ----------
-  welcome: 'Hello! Let’s make your plan', welcomeText: 'A few short questions, about 3 minutes. “I don’t know” is always a good answer.', letsGo: 'Let’s start',
+  welcome: 'Hello! Let’s make your plan', welcomeText: 'A few short questions, about 3 minutes. “I don’t know” is always a good answer.', letsGo: 'Let’s start',
   installFirst: 'On iPhone: first add this page to your home screen (Safari → Share → Add to Home Screen) and answer there. The home screen app and Safari keep separate data.',
   signedIn: mail => `You are logged in: ${mail}. Now answer the questions.`,
   haveAccount: 'I already have an account', haveBackup: 'I have a backup file', noAccount: 'I do not have an account',

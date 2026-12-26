@@ -43,8 +43,8 @@ export const reasonText = ([key, v]) => {
 export const reasonLines = all => { const swaps = all.filter(r => r[0] === 'swap').map(r => r[1]), at = all.findIndex(r => r[0] === 'swap'); return all.flatMap((r, n) => (r[0] !== 'swap' ? [r] : n === at ? [['swaps', swaps]] : [])).map(reasonText); };
 
 const SCREEN = {
-  welcome: () => h`<section class="hello"><img src="img/petals/poster-hug-set-far.jpg" alt=""><h1>${t('welcome')}</h1><p>${t('welcomeText')}</p></section>
-    <div class="stack">${pills('lang', [['en', 'English'], ['ru', 'Русский']], document.documentElement.lang)}<p class="muted">${t('installFirst')}</p><button class="link" data-do="import">${t('haveBackup')}</button><input type="file" accept="application/json,.json" data-field="file" hidden></div>`,
+  welcome: () => h`<section class="hello"><img src="img/petals/poster-hug-set-tall.jpg" width="1080" height="2400" alt=""><h1>${t('welcome')}</h1><p>${t('welcomeText')}</p></section>
+    <div class="stack"><p class="muted">${t('installFirst')}</p><button class="link" data-do="import">${t('haveBackup')}</button><input type="file" accept="application/json,.json" data-field="file" hidden></div>`,
   goals: () => h`<div class="stack">${['strength', 'muscle', 'calisthenics', 'health'].map(g => option('goals', g, t(`goal-${g}`), me.goals.includes(g), '', me.goals.includes(g) ? me.goals.indexOf(g) + 1 : null))}</div>`,
   experience: () => one('experience', ['new', 'some', 'years']),
   pause: () => one('pause', ['none', 'weeks', 'months', 'year']),
@@ -82,7 +82,8 @@ export default {
   view() {
     me ??= structuredClone({ ...EMPTY, ...profile() });
     const name = STEPS[step];
-    return h`<header class="top">${step || profile() ? glass(step ? 'back' : 'quit', step ? 'back' : 'close', t('back')) : h`<span></span>`}<div class="steps" aria-hidden="true">${STEPS.slice(1).map((_, n) => h`<i class="${n < step - 1 ? 'done' : n === step - 1 ? 'now' : ''}"></i>`)}</div>${profile() && step ? glass('quit', 'close', t('close')) : h`<span></span>`}</header>
+    const langs = () => h`<div class="langs" role="group">${[['en', 'EN', 'English'], ['ru', 'RU', 'Русский']].map(([id, short, full]) => h`<button class="pill ${id === document.documentElement.lang ? 'on' : ''}" data-do="lang" data-id="${id}" aria-label="${short}, ${full}" aria-pressed="${String(id === document.documentElement.lang)}">${short}</button>`)}</div>`;
+    return h`<header class="top">${step || profile() ? glass(step ? 'back' : 'quit', step ? 'back' : 'close', t('back')) : h`<span></span>`}<div class="steps" aria-hidden="true">${(step ? STEPS.slice(1) : []).map((_, n) => h`<i class="${n < step - 1 ? 'done' : n === step - 1 ? 'now' : ''}"></i>`)}</div>${!step ? langs() : profile() ? glass('quit', 'close', t('close')) : h`<span></span>`}</header>
       ${name !== 'welcome' ? h`<div><h1>${t(`q-${name}`)}</h1>${t(`q-${name}-note`) && h`<p class="muted">${t(`q-${name}-note`)}</p>`}</div>` : ''}
       <div class="stack">${SCREEN[name]()}</div>`;
   },

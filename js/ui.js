@@ -42,7 +42,9 @@ export const thumb = e => h`<span class="thumb">${picture(e)}</span>`;
 export const nameOf = e => exName(e.id, e.own ? e : null);
 
 // ---------- buttons and boxes ----------
-export const glass = (act, name, label, data = '') => h`<button class="glass" data-do="${act}" data-id="${data}" aria-label="${label}">${icon(name)}</button>`;
+// A laptop has a wide window: other photos (img/wide) and its own layout (css/laptop.css)
+export const laptop = matchMedia('(min-width: 1000px)');
+export const glass = (act, name, label, data = '') => h`<button class="glass" data-do="${act}" data-id="${data}" aria-label="${label}" title="${label}">${icon(name)}</button>`;
 export const pills = (act, options, now, more = '') => h`<div class="pills ${more}" role="group">${options.map(([id, label]) => h`<button class="pill ${id === now ? 'on' : ''}" data-do="${act}" data-id="${id}" aria-pressed="${String(id === now)}">${label}</button>`)}</div>`;
 const wide = text => Math.max(1, String(text).replace(/[.,]/g, '').length + (/[.,]/.test(text) ? .45 : 0)); // the box is as wide as its number
 // A number with big - and + buttons. You can also tap the number and type.
@@ -92,7 +94,26 @@ document.addEventListener('click', event => {
 });
 document.addEventListener('input', event => { if (event.target.matches?.('.stepper input')) event.target.style.setProperty('--len', wide(event.target.value)); });
 document.addEventListener('focusin', event => { if (event.target.matches?.('.stepper input')) setTimeout(() => event.target.select?.(), 0); });
-document.addEventListener('keydown', event => { if (event.key === 'Enter' && event.target.matches?.('.stepper input')) event.target.blur(); });
+document.addEventListener('keydown', event => { if (event.key === 'Enter' && event.target.matches?.('.stepper input') && !laptop.matches) event.target.blur(); });
+// On a laptop: the arrows change the number, and Enter goes to the next place. After the last box of a window Enter presses its big button; on a page it only goes to the button
+document.addEventListener('keydown', event => {
+  const input = event.target; if (!laptop.matches || event.isComposing || !input.matches?.('input:not([type=checkbox], [type=date], [type=file], [type=search])')) return;
+  if (['ArrowUp', 'ArrowDown'].includes(event.key) && input.matches('.stepper input')) { event.preventDefault(); turn(input.closest('.stepper'), event.key === 'ArrowUp' ? 1 : -1); document.activeElement.select?.(); }
+  if (event.key === 'Enter') { event.preventDefault(); if (!event.repeat) nextPlace(input); } // without preventDefault the same key also presses the next button
+});
+function nextPlace(input) {
+  const id = input.dataset.field, box = input.closest('.sheet') ?? document, inSet = input.closest('.set');
+  input.blur(); // now the page hears about the new number and can be drawn again, so the next place is looked up after it
+  const all = [...box.querySelectorAll('input, select, textarea, button, summary')].filter(x => x.offsetParent && !x.matches('[data-turn], [type=file], [data-do=unknown], :disabled'));
+  const at = all.findIndex(x => x.dataset.field === id), next = at < 0 ? null : all[at + 1], main = box === document ? $('.main', input.closest('.card') ?? document) ?? $('#dock .main') : $('.main', box);
+  if (inSet) return (next?.matches('.set.now input') ? next : $('[data-do=felt]') ?? $('#dock .main'))?.focus(); // a new exercise: first "How did it feel?"
+  if (next?.matches('input, select, textarea, summary')) return next.focus();
+  if (next?.matches('.pill')) return ($('.pill.on', next.parentElement) ?? next).focus(); // on the answer that is chosen now: Enter changes nothing
+  if (next && next === main && box !== document) return main.click();
+  (main ?? all[at])?.focus(); // never on another button, for example "Reset"
+}
+// A key that is held down does not press the same button again and again (only + and − may)
+document.addEventListener('keydown', event => { if (laptop.matches && event.repeat && event.key === 'Enter' && event.target.closest?.('button:not([data-turn])')) event.preventDefault(); }, true);
 
 // ---------- short message ----------
 let gone;
@@ -121,10 +142,12 @@ export function sheet({ title, view, act = () => {}, input = () => {}, closed = 
     box,
     draw() {
       const top = $('.sheet-body', box)?.scrollTop ?? 0;
-      const focus = box.contains(document.activeElement) ? document.activeElement.dataset?.field ?? null : null;
+      const was = box.contains(document.activeElement) ? document.activeElement : null, focus = was?.dataset?.field ?? null, pressed = laptop.matches ? was?.dataset?.do : null, id = was?.dataset?.id;
       box.innerHTML = h`<div class="sheet-top"><h2>${typeof title === 'function' ? title() : title}</h2>${glass('close', 'close', t('close'))}</div><div class="sheet-body">${view()}</div>`;
       $('.sheet-body', box).scrollTop = top;
       if (focus) box.querySelector(`[data-field="${CSS.escape(focus)}"]`)?.focus();
+      else if (pressed) [...box.querySelectorAll(`[data-do="${pressed}"]`)].find(b => b.dataset.id === id)?.focus({ preventScroll: true }); // the same button keeps the keyboard
+      if (laptop.matches) $('[role=alert]', box)?.scrollIntoView({ block: 'nearest' });
     },
     close() { box.close(); end(); },
   };
@@ -144,6 +167,7 @@ export function sheet({ title, view, act = () => {}, input = () => {}, closed = 
   document.body.append(box);
   me.draw();
   box.showModal();
+  if (laptop.matches) $(form ? '.sheet-body :is(input:not([type=date], [type=checkbox], [type=file]), textarea)' : '.sheet-body [type=search]', box)?.focus(); // you can type at once
   return me;
 }
 // A question with two answers. Returns true or false.

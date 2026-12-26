@@ -1,6 +1,6 @@
 // Sound, vibration, the rest timer and the stopwatch for holds
 import { settings } from './store.js';
-import { h, icon, $, sheet } from './ui.js';
+import { h, icon, $, sheet, laptop } from './ui.js';
 import { t, num } from './text.js';
 import { clock } from './time.js';
 
@@ -60,7 +60,7 @@ export const restBar = () => {
     <button data-do="rest-less" aria-label="${t('restLess')}">−15</button>
     <div role="timer"><span>${over ? t('restOver') : t('rest')}</span><b data-rest>${clock(Math.max(0, r.left))}</b></div>
     <button data-do="rest-more" aria-label="${t('restMore')}">+15</button>
-    <button data-do="rest-skip" class="rest-skip" aria-label="${t('restSkip')}">${icon('skip')}</button></div>`;
+    <button data-do="rest-skip" class="rest-skip" aria-label="${t('restSkip')}" title="${t('restSkip')}">${icon('skip')}</button></div>`;
 };
 
 // ---------- hold stopwatch: 5 seconds to get ready, then it counts up ----------
@@ -70,29 +70,37 @@ export function holdTimer({ title, goal = 0, side = false }) {
     let phase = 'ready', from = Date.now() + 5000, last = 6, result = null, first = null, rang = false, stopped = 0;
     wakeSound(); keepScreen(true);
     const seconds = () => Math.max(0, Math.floor((Date.now() - from) / 1000));
-    const view = () => phase === 'ready' ? h`<div class="hold"><p>${side ? t(first === null ? 'holdSide1' : 'holdSide2') : t('holdReady')}</p><b data-count>${Math.max(1, Math.ceil((from - Date.now()) / 1000))}</b><p>${t('holdPosition')}</p></div>`
-      : phase === 'run' ? h`<button class="hold run" data-do="stop"><span>${goal ? t('holdGoal', goal) : t('holdGo')}</span><b data-count>${seconds()}</b><span class="tap">${t('holdStop')}</span></button>`
+    const view = () => phase === 'ready' ? h`<div class="hold" tabindex="-1"><p>${side ? t(first === null ? 'holdSide1' : 'holdSide2') : t('holdReady')}</p><b data-count>${Math.max(1, Math.ceil((from - Date.now()) / 1000))}</b><p>${t('holdPosition')}</p></div>`
+      : phase === 'run' ? h`<button class="hold run" data-do="stop"><span>${goal ? t('holdGoal', goal) : t('holdGo')}</span><b data-count>${seconds()}</b><span class="tap">${t(laptop.matches ? 'holdStopKeys' : 'holdStop')}</span></button>`
         : h`<div class="hold"><p>${t('holdDone')}</p><b>${num(result)}</b><p>${t('seconds', result)}</p></div>
           <div class="stack">${side && first === null ? h`<button class="main" data-do="other">${t('holdOther')}</button>` : h`<button class="main" data-do="save">${t('save')}</button>`}<button class="soft" data-do="again">${t('holdAgain')}</button></div>`;
     const end = () => { result = seconds(); phase = 'end'; stopped = Date.now(); go(); };
+    // With a keyboard: Space or Enter always presses the button of this moment, and Esc stops the clock but keeps the seconds
+    const hand = me => { if (laptop.matches) ($('.hold.run, .stack .main', me.box) ?? $('.hold', me.box))?.focus(); };
     const me = sheet({
       title, view, wide: true,
-      outside(me) { if (phase === 'run') { end(); me.draw(); } },
+      outside(me) { if (phase === 'run') { end(); me.draw(); hand(me); } },
       act(name) {
         if (name !== 'stop' && Date.now() - stopped < 600) return; // a double tap: the second tap is not for the new buttons
         if (name === 'stop') end();
         if (name === 'again') { phase = 'ready'; from = Date.now() + 5000; last = 6; rang = false; }
         if (name === 'other') { first = result; phase = 'ready'; from = Date.now() + 5000; last = 6; rang = false; }
         if (name === 'save') { clearInterval(loop); answer = first === null ? result : Math.min(first, result); return me.close(); }
-        me.draw();
+        me.draw(); hand(me);
       },
       closed() { clearInterval(loop); done(answer); },
     });
+    me.box.addEventListener('cancel', event => { if (phase === 'run') { event.preventDefault(); end(); me.draw(); hand(me); } });
+    me.box.addEventListener('keydown', event => { // Esc stops the clock and never throws the seconds away. × closes the window
+      if (event.key !== 'Escape' || phase === 'ready') return;
+      event.preventDefault(); if (phase === 'run') { end(); me.draw(); hand(me); }
+    });
+    hand(me);
     let answer = null;
     const loop = setInterval(() => {
       if (phase === 'ready') {
         const left = Math.ceil((from - Date.now()) / 1000);
-        if (left <= 0) { phase = 'run'; go(); me.draw(); } else if (left !== last) { last = left; if (left <= 3) tick(); $('[data-count]', me.box).textContent = left; }
+        if (left <= 0) { phase = 'run'; go(); me.draw(); hand(me); } else if (left !== last) { last = left; if (left <= 3) tick(); $('[data-count]', me.box).textContent = left; }
       } else if (phase === 'run') {
         $('[data-count]', me.box).textContent = seconds();
         if (goal && !rang && seconds() >= goal) { rang = true; ring(); }

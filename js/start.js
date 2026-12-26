@@ -1,5 +1,5 @@
 // First questions: one question on each screen, then the individual plan
-import { h, glass, stepper, readNumber, pills } from './ui.js';
+import { h, glass, stepper, readNumber, pills, laptop } from './ui.js';
 import { t, exName } from './text.js';
 import { profile, plan, settings, setSettings, put, recommended, usePlan, setLevel, levelsNow, allExercises, list, finishedWorkouts } from './store.js';
 import { EQUIPMENT, AREAS, PATHS, LIBRARY, usable } from './exercises.js';
@@ -43,7 +43,7 @@ export const reasonText = ([key, v]) => {
 export const reasonLines = all => { const swaps = all.filter(r => r[0] === 'swap').map(r => r[1]), at = all.findIndex(r => r[0] === 'swap'); return all.flatMap((r, n) => (r[0] !== 'swap' ? [r] : n === at ? [['swaps', swaps]] : [])).map(reasonText); };
 
 const SCREEN = {
-  welcome: () => h`<section class="hello"><img src="img/petals/poster-hug-set-tall.jpg" width="1080" height="2400" alt=""><h1>${t('welcome')}</h1><p>${t('welcomeText')}</p></section>
+  welcome: () => h`<section class="hello"><img ${laptop.matches ? h`src="img/wide/hug-set-far.webp" width="3300" height="1200"` : h`src="img/petals/poster-hug-set-tall.jpg" width="1080" height="2400"`} alt=""><h1>${t('welcome')}</h1><p>${t('welcomeText')}</p></section>
     <div class="stack"><p class="muted">${t('installFirst')}</p><button class="link" data-do="import">${t('haveBackup')}</button><input type="file" accept="application/json,.json" data-field="file" hidden></div>`,
   goals: () => h`<div class="stack">${['strength', 'muscle', 'calisthenics', 'health'].map(g => option('goals', g, t(`goal-${g}`), me.goals.includes(g), '', me.goals.includes(g) ? me.goals.indexOf(g) + 1 : null))}</div>`,
   experience: () => one('experience', ['new', 'some', 'years']),
@@ -117,6 +117,7 @@ export default {
       step++; made = null; scrollTo(0, 0);
     }
     keep(); draw();
+    if (laptop.matches && (name === 'next' || name === 'back')) document.querySelector('.option, .ask .pills .pill, .stepper input')?.focus({ preventScroll: true }); // with a keyboard the next answer is ready
   },
 };
 

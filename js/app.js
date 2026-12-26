@@ -2,7 +2,7 @@
 import * as db from './db.js';
 import { settings, profile, loadUndo, followRules, openWorkout } from './store.js';
 import { t, setLang, language } from './text.js';
-import { h, icon, $, toast, hideToast } from './ui.js';
+import { h, icon, $, toast, hideToast, laptop } from './ui.js';
 import { startSync } from './sync.js';
 import { checkRest } from './timer.js';
 import start, { loadDraft } from './start.js';
@@ -36,6 +36,17 @@ const fitTitle = root => {
   const fit = () => { title.style.fontSize = ''; const wide = title.scrollWidth, room = title.clientWidth - 8; if (wide > room) title.style.fontSize = `${Math.floor(46 * room / (wide + 6))}px`; };
   fit(); document.fonts?.ready.then(fit);
 };
+// On a laptop most pages have two columns. A block with data-side="right" stands in the right one, "wide" goes over both, the others stand left
+const twoColumns = root => {
+  if (!laptop.matches || !['plan', 'skills', 'progress', 'body', 'settings'].includes(root.dataset.cover)) return;
+  const make = side => Object.assign(document.createElement('div'), { className: `col ${side}` }), left = make('left'), right = make('right');
+  const hero = root.querySelector('.skill-hero'), up = root.querySelector('.level-up'); if (hero && up) hero.after(up); // START stays on the first screen
+  for (const x of [...root.children]) {
+    if (x.dataset.side === 'wide' || x.matches('.top, .pills.four, .level-up, .skill-hero')) continue;
+    if (!left.isConnected) x.before(left, right);
+    (x.dataset.side === 'right' ? right : left).append(x);
+  }
+};
 let current = null;
 export function draw() {
   look();
@@ -46,13 +57,14 @@ export function draw() {
   document.title = 'Soft Power';
   root.className = page.frame ?? '';
   if (COVERS.includes(name)) root.dataset.cover = name; else delete root.dataset.cover; // the photo behind the title
-  root.innerHTML = `${problem ? h`<div class="card"><h3>${t('notSaved')}</h3><p class="muted">${t('notSavedHow')}</p></div>` : ''}${page.view(arg)}`;
+  root.innerHTML = `${problem ? h`<div class="card" data-side="wide"><h3>${t('notSaved')}</h3><p class="muted">${t('notSavedHow')}</p></div>` : ''}${page.view(arg)}`; twoColumns(root);
   $('meta[name=theme-color]').content = getComputedStyle(document.documentElement).getPropertyValue('--page').trim(); // the top bar of the phone
   drawDock();
   const bar = $('#bar');
   bar.hidden = Boolean(page.frame);
   bar.setAttribute('aria-label', t('menu'));
-  bar.innerHTML = TABS.map(x => h`<a href="#${x}" ${x === name ? h`aria-current="page"` : ''}>${icon(x)}<span>${t(`tab-${x}`)}</span></a>`).join('');
+  bar.innerHTML = TABS.map(x => h`<a href="#${x}" ${x === name ? h`aria-current="page"` : ''}>${icon(x)}<span>${t(`tab-${x}`)}</span></a>`).join('')
+    + ['library', 'settings'].map(x => h`<a class="more" href="#${x}" ${x === name ? h`aria-current="page"` : ''}><span>${t(x)}</span></a>`).join('') + h`<span class="brand" aria-hidden="true">Soft Power</span>`; // the last three: only on a laptop
   fitTitle(root); page.after?.(root, arg);
   if (same) scrollTo(0, y); else { scrollTo(0, 0); page.shown?.(); }
   if (field) root.querySelector(`[data-field="${CSS.escape(field)}"]`)?.focus({ preventScroll: true }); else backTo(spot);
@@ -83,6 +95,7 @@ for (const box of [$('#page'), $('#dock')]) {
 }
 addEventListener('hashchange', () => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); hideToast(); draw(); });
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => draw());
+laptop.addEventListener('change', () => draw()); // the window got wide or narrow: other photos
 // The day can change while the app sleeps
 let day = new Date().toDateString();
 document.addEventListener('visibilitychange', () => { const now = new Date().toDateString(); if (document.visibilityState === 'visible' && now !== day) { day = now; draw(); } });

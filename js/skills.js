@@ -1,5 +1,5 @@
 // Calisthenics: one path for each skill, with the level now, the best result and the next step
-import { h, icon, glass, pills, sheet, toast, picture, nameOf, thumb, stepper, readNumber, ask } from './ui.js';
+import { h, icon, glass, pills, sheet, toast, laptop, picture, nameOf, thumb, stepper, readNumber, ask } from './ui.js';
 import { t, num, exName, exTips } from './text.js';
 import { PATHS, usable } from './exercises.js';
 import { startSkill, skillWorkout, skillDone, openWorkout, limits, plan, changePlan, exerciseOf, levelOf, setLevel, progressOf, sessions, exercise, put, remove, rules, setSettings, settings, list } from './store.js';
@@ -8,6 +8,7 @@ import { newId } from './planner.js';
 import { PER_WEEK } from './programs.js';
 import { goalText, minutesOf } from './today.js';
 import { today } from './time.js';
+import { photoOf } from './petals.js';
 import { lineChart } from './chart.js';
 import { daily } from './progress.js';
 import { holdTimer, wakeSound } from './timer.js';
@@ -37,11 +38,11 @@ export default {
       ${pills('path', Object.keys(PATHS).map(x => [x, t(`skill-${x}`)]), path, 'four')}
       ${levelUps(path)}
       ${fullWorkout(path, logCard(path))}
-      <section class="card"><p class="tiny">${t('levelOf', now + 1, levels.length)}</p><h1>${nameOf(e)}</h1>${picture(e)}
+      <section class="card" data-side="right"><p class="tiny">${t('levelOf', now + 1, levels.length)}</p><h1>${nameOf(e)}</h1>${picture(e)}
         <div class="between"><div><p class="tiny">${t('bestResult')}</p><b class="big">${bestText(path, e.id)}</b></div>${path === 'handstand' ? h`<div style="text-align:right"><p class="tiny">${t('practiceTotal')}</p><b class="big">${num(practiceMinutes())}<small>${t('min')}</small></b></div>` : ''}</div></section>
-      <section class="card stack"><h2>${next ? t('forNext', exName(next)) : t('lastLevel')}</h2><p>${goalOf(path, now)}</p>${p.last && path !== 'handstand' ? '' : h`<div class="meter"><i style="width:${Math.min(100, p.have / p.need * 100)}%"></i></div><p class="muted num">${t(`have-${p.unit}`, num(p.have), num(p.need))}</p>`}</section>
-      <section class="card"><h2>${t('howTo')}</h2><ul class="tips">${exTips(e.id).map(x => h`<li>${x}</li>`)}</ul></section>
-      <section class="card"><h2>${t('path')}</h2><div class="path">${levels.map((id, n) => h`<button class="${n < now ? 'past' : n === now ? 'now' : ''}" data-do="level" data-id="${n}"><i></i><span>${exName(id)}</span><span class="muted num">${bestText(path, id)}</span></button>`)}</div><p class="muted">${t('pathText')}</p></section>
+      <section class="card stack" data-side="right"><h2>${next ? t('forNext', exName(next)) : t('lastLevel')}</h2><p>${goalOf(path, now)}</p>${p.last && path !== 'handstand' ? '' : h`<div class="meter"><i style="width:${Math.min(100, p.have / p.need * 100)}%"></i></div><p class="muted num">${t(`have-${p.unit}`, num(p.have), num(p.need))}</p>`}</section>
+      <section class="card" data-side="right"><h2>${t('howTo')}</h2><ul class="tips">${exTips(e.id).map(x => h`<li>${x}</li>`)}</ul></section>
+      <section class="card" data-side="right"><h2>${t('path')}</h2><div class="path">${levels.map((id, n) => h`<button class="${n < now ? 'past' : n === now ? 'now' : ''}" data-do="level" data-id="${n}"><i></i><span>${exName(id)}</span><span class="muted num">${bestText(path, id)}</span></button>`)}</div><p class="muted">${t('pathText')}</p></section>
       <section class="card"><h2>${t('helpers')}</h2><p class="muted">${t(`helpers-${path}`)}</p><div class="list">${PATHS[path].helpers.map(id => h`<button class="item" data-do="show" data-id="${id}">${thumb(exercise(id))}<b class="grow">${exName(id)}</b>${icon('next')}</button>`)}</div></section>
       ${free(path)}`;
   },
@@ -79,11 +80,11 @@ function logCard(p) {
 }
 // The whole workout for this skill, made for the level now
 function fullWorkout(p, log) {
-  const items = skillWorkout(p), done = skillDone(p), photo = h`<img src="img/petals/full-${p}.jpg" alt="" width="900" height="1500">`;
-  if (!items) return h`<section class="skill-hero">${photo}<div class="skill-words"><p class="over">${t('fullWorkout')}</p><h1>${t('skillName', p)}</h1></div></section>
+  const items = skillWorkout(p), done = skillDone(p), photo = laptop.matches ? h`<img src="${photoOf(`poster-day-${p}`)}" alt="" width="3300" height="1200">` : h`<img src="img/petals/full-${p}.jpg" alt="" width="900" height="1500">`;
+  if (!items) return h`<section class="skill-hero for-${p}">${photo}<div class="skill-words"><p class="over">${t('fullWorkout')}</p><h1>${t('skillName', p)}</h1></div></section>
       <section class="card"><p>${t(usable(exercise(PATHS[p].levels[levelOf(p)]), { ...limits(), pain: [] }) ? 'skillNoBody' : 'skillNoBar')}</p></section>${log}`;
   const inPlan = plan()?.days.some(d => d.skill === p);
-  return h`<section class="skill-hero">${photo}<div class="skill-words"><p class="over">${t('fullWorkout')}</p><h1>${t('skillName', p)}</h1><p>${t('skillFacts', items.length, minutesOf({ items }))}</p></div>
+  return h`<section class="skill-hero for-${p}">${photo}<div class="skill-words"><p class="over">${t('fullWorkout')}</p><h1>${t('skillName', p)}</h1><p>${t('skillFacts', items.length, minutesOf({ items }))}</p></div>
       <button class="milk" data-do="start-skill">${t('start')}</button></section>
     ${log}
     <section class="card program"><p>${t(`full-${p}`)}</p><p class="muted">${t('perWeek', PER_WEEK)}<br>${t('skillWeek', done)}</p>
@@ -93,7 +94,7 @@ function fullWorkout(p, log) {
 const save = (path, level, more) => { const id = newId('t'); put(id, 'try', { id, path, level, date: today(), at: Date.now(), minutes: 0, ...more }); };
 function free(p) { // free practice, the newest first
   const all = list('try').filter(x => x.path === p).sort((a, b) => b.at - a.at).slice(0, 6);
-  return all.length ? h`<section class="card"><h2>${t('freePractice')}</h2><div class="list">${all.map(x => h`<div class="item"><span class="grow"><b>${exName(PATHS[p].levels[x.level])}</b><span class="muted">${x.date.split('-').reverse().join('.')} · ${x.sets.map(s => (s.s ? t('secondsShort', num(s.s)) : t('reps', s.r))).join(', ') || t('minutes', x.minutes)}</span></span><button class="glass" data-do="delete-try" data-id="${x.id}" aria-label="${t('delete')}">${icon('trash')}</button></div>`)}</div></section>` : '';
+  return all.length ? h`<section class="card" data-side="right"><h2>${t('freePractice')}</h2><div class="list">${all.map(x => h`<div class="item"><span class="grow"><b>${exName(PATHS[p].levels[x.level])}</b><span class="muted">${x.date.split('-').reverse().join('.')} · ${x.sets.map(s => (s.s ? t('secondsShort', num(s.s)) : t('reps', s.r))).join(', ') || t('minutes', x.minutes)}</span></span><button class="glass" data-do="delete-try" data-id="${x.id}" aria-label="${t('delete')}">${icon('trash')}</button></div>`)}</div></section>` : '';
 }
 function numberSheet(title, label, value, done) {
   let n = value;

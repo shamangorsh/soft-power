@@ -1,5 +1,5 @@
 // Settings: language, look, sound, backup, account, training rules
-import { h, icon, glass, pills, stepper, readNumber, sheet, ask, toast, giveFile } from './ui.js';
+import { h, icon, glass, pills, stepper, readNumber, sheet, ask, toast, giveFile, laptop } from './ui.js';
 import { t, language } from './text.js';
 import { settings, setSettings, rules, profile, plan } from './store.js';
 import { records, putAll, photos, putPhoto, removePhoto, writeMeta, readMeta, deleteAll, hooks } from './db.js';
@@ -115,17 +115,17 @@ export default {
   view() {
     const s = settings(), me = account(), installed = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
     return h`<header class="top">${glass('back', 'back', t('back'))}<div class="title-pill">${t('settings')}</div><span></span></header>
-      <section class="card stack"><h2>${t('look')}</h2>${pills('lang', [['en', 'English'], ['ru', 'Русский']], language())}${pills('theme', [['auto', t('themeAuto')], ['light', t('themeLight')], ['dark', t('themeDark')]], s.theme)}</section>
+      <section class="card stack"><h2>${t('look')}</h2>${pills('lang', [['en', 'English'], ['ru', 'Русский']], language())}${pills('theme', [['auto', t(laptop.matches ? 'themeAutoLaptop' : 'themeAuto')], ['light', t('themeLight')], ['dark', t('themeDark')]], s.theme)}</section>
       ${ready ? h`<section class="card stack"><h2>${t('account')}</h2>${me ? h`<p class="break"><b>${me.email}</b></p><p class="muted">${me.problem ? t(me.problem) : me.syncedAt ? t('syncedAt', new Intl.DateTimeFormat(language() === 'ru' ? 'ru-RU' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Ho_Chi_Minh' }).format(me.syncedAt)) : t('wait')}</p><button class="soft" data-do="sync">${t('syncNow')}</button><button class="soft" data-do="logout">${t('logOut')}</button><button class="link" data-do="delete-online">${t('deleteOnline')}</button>`
         : h`<p class="muted">${t('accountText')}</p><button class="soft" data-do="signup">${t('signUp')}</button><button class="soft" data-do="login">${t('logIn')}</button>`}</section>` : ''}
       <section class="card stack"><h2>${t('backup')}</h2><p class="muted">${s.backupAt ? t('lastBackup', showDay(dayOf(s.backupAt), language(), { day: 'numeric', month: 'long' })) : t('noBackup')} ${t('backupText')}</p>
         <button class="main" data-do="export">${t('exportBackup')}</button><button class="soft" data-do="import">${t('importBackup')}</button><input type="file" accept="application/json,.json" data-field="file" hidden>${canGoBack ? h`<button class="link" data-do="undo-import">${t('undoImport')}</button>` : ''}</section>
       <section class="card stack"><h2>${t('timerTitle')}</h2>${check('sound', t('sound'), s.sound)}${check('vibrate', t('vibration'), s.vibrate)}<button class="soft" data-do="try">${t('trySound')}</button><p class="muted">${t('soundText')}</p></section>
-      <section class="card stack"><h2>${t('training')}</h2><button class="soft" data-do="rules">${t('trainingRules')}</button><button class="soft" data-do="questions">${t('questionsAgain')}</button><p class="muted">${t('questionsText')}</p></section>
-      ${installed ? '' : h`<section class="card"><h2>${t('install')}</h2><ol class="tips">${t('installSteps').map(x => h`<li>${x}</li>`)}</ol></section>`}
-      <section class="card stack"><h2>${t('sources')}</h2><p class="muted">${t('sourcesText')}</p><a href="https://acsm.org/resistance-training-guidelines-update-2026/" target="_blank" rel="noopener">ACSM 2026</a>
+      <section class="card stack" data-side="right"><h2>${t('training')}</h2><button class="soft" data-do="rules">${t('trainingRules')}</button><button class="soft" data-do="questions">${t('questionsAgain')}</button><p class="muted">${t('questionsText')}</p></section>
+      ${installed ? '' : h`<section class="card" data-side="right"><h2>${t('install')}</h2><ol class="tips">${t('installSteps').map(x => h`<li>${x}</li>`)}</ol></section>`}
+      <section class="card stack" data-side="right"><h2>${t('sources')}</h2><p class="muted">${t('sourcesText')}</p><a href="https://acsm.org/resistance-training-guidelines-update-2026/" target="_blank" rel="noopener">ACSM 2026</a>
         <p class="muted">${t('skillSources')}</p><ul class="links">${SOURCES.map(([name, url]) => h`<li><a href="${url}" target="_blank" rel="noopener">${name}</a></li>`)}</ul><p class="muted">${t('notDoctor')}</p></section>
-      <button class="soft danger" data-do="delete-all">${icon('trash')}${t('deleteAll')}</button>`;
+      <button class="soft danger" data-side="right" data-do="delete-all">${icon('trash')}${t('deleteAll')}</button>`;
   },
   field(name, value, event) {
     if (name === 'file') { const f = event.target.files[0]; event.target.value = ''; if (f) openBackup(f); return; }

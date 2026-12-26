@@ -5,6 +5,7 @@ import { allExercises, exercise, put, limits, plan, changePlan } from './store.j
 import { PATHS, LEVELS, MUSCLES, EQUIPMENT, usable, alternatives } from './exercises.js';
 import { newId } from './planner.js';
 import { draw, open } from './app.js';
+import { showPath } from './skills.js';
 
 let search = '', muscle = '';
 const mine = () => Object.values(allExercises()).filter(e => !e.hidden);
@@ -43,7 +44,7 @@ export function showExercise(id) {
       ${path ? h`<button class="soft" data-do="path">${t('openPath', t(`path-${path}`))}</button>` : ''}${e.own ? h`<div class="wrap"><button class="soft" data-do="edit">${t('change')}</button><button class="soft danger" data-do="delete">${icon('trash')}${t('delete')}</button></div>` : ''}`,
     async act(name, el, me) {
       if (name === 'show') { me.close(); showExercise(el.dataset.id); }
-      if (name === 'path') { me.close(); open('skills'); }
+      if (name === 'path') { me.close(); showPath(path); open('skills'); }
       if (name === 'edit') { me.close(); editOwn(e); }
       if (name === 'delete' && await ask(t('delete'), t('deleteOwnText'), t('delete'))) {
         me.close(); put(e.id, 'exercise', { ...e, hidden: true }); // the name stays for the old workouts

@@ -1,5 +1,5 @@
 // How the Today page looks: one photo with dotted white words, the week, the list on the wall, four skills, the weight. The numbers come from today.js
-import { h, glass } from './ui.js';
+import { h, glass, laptop } from './ui.js';
 import { t } from './text.js';
 import { people } from './store.js';
 
@@ -15,7 +15,9 @@ const lookOf = m => people() !== 'woman' ? 'shadow' : m.skill ? `day-${m.skill}`
 const early = new Map();
 // these photos are taken from farther away, so the button does not cover her (the floor stretch has enough room as it is)
 const file = x => `poster-${x}${x === 'floor-set' || !(SHOOT.includes(x) || x.startsWith('rest-')) ? '' : '-far'}`;
-const loadEarly = m => { if (people() === 'woman') for (const x of [...SHOOT.slice(0, m.days.length), `rest-${restOf()}`]) if (!early.has(x)) { const i = new Image(); i.src = `img/petals/${file(x)}.jpg`; early.set(x, i); } };
+// On a laptop the same photo is wide: the pink room goes on to the left and right. The mat ends at the edge of its photo, so there she has the bottle
+export const photoOf = name => laptop.matches ? `img/wide/${name.replace(/^poster-/, '').replace('rest-mat', 'rest-bottle')}.webp` : `img/petals/${name}.jpg`;
+const loadEarly = m => { if (people() === 'woman') for (const x of [...SHOOT.slice(0, m.days.length), `rest-${restOf()}`]) if (!early.has(photoOf(file(x)))) { const i = new Image(); i.src = photoOf(file(x)); early.set(photoOf(file(x)), i); } };
 // The picture behind "In this workout": Day A red, B pink, C yellow, then again from red
 const LIST = ['red', 'pink', 'yellow'];
 const days = m => m.days.length ? h`<div class="days" role="group" aria-label="${t('otherDay')}">${m.days.map((d, k) => h`<button data-do="choose" data-id="${k}" aria-pressed="${String(d.on)}">${d.name}</button>`)}</div>` : '';
@@ -41,7 +43,11 @@ export const restOf = (now = new Date()) => {
   return RESTS[order[day % 3]];
 };
 const resting = (m, look) => look !== 'shadow' && !['start', 'continue'].includes(m.button[0]);
-const poster = m => { const look = lookOf(m), rest = resting(m, look); loadEarly(m); return h`<section class="hero poster ${rest ? `hug set rest rest-${restOf()}` : m.skill && look !== 'shadow' ? 'hug set' : look.replace('-', ' ')}">${pic(look === 'shadow' ? `shadow-${people()}` : file(rest ? `rest-${restOf()}` : look), 1080, 1920)}${top()}<div class="title">${words(m)}</div>${go(m)}${days(m)}</section>`; };
+const poster = m => { const look = lookOf(m), rest = resting(m, look); loadEarly(m); return h`<section class="hero poster ${rest ? `hug set rest rest-${restOf()}` : m.skill && look !== 'shadow' ? `hug set for-${m.skill}` : look.replace('-', ' ')}"><img src="${photoOf(look === 'shadow' ? `shadow-${people()}` : file(rest ? `rest-${restOf()}` : look))}" alt="">${top()}<div class="title">${words(m)}</div>${go(m)}${days(m)}</section>`; };
+
+const skills = m => (m.skills.length ? h`<section class="prints"><div class="prints-top"><h2>${t('tab-skills')}</h2><button class="line" data-do="skills" aria-label="${t('tab-skills')}. ${t('viewAll')}">${t('viewAll')}</button></div>
+    ${m.skills.map(x => h`<button data-do="skill" data-id="${x.path}">${pic(`skill-${x.path}`, 900, 1200, lazy)}<b>${x.name}</b><span class="break">${x.now}</span><span class="level">${x.level}</span></button>`)}</section>` : '');
+const weight = m => (m.body ? h`<button class="stones" data-do="body">${pic('body-kettlebell', 1080, 1440, lazy)}<span class="stones-name">${t('tab-body')}</span>${m.weight ? h`<span class="kilos"><b>${m.weight}</b> ${t('kg')}</span><span>${m.weighed}</span>` : h`<span>${t('viewAll')}</span>`}</button>` : '');
 
 export default m => h`<div class="screen">
     ${poster(m)}
@@ -51,7 +57,5 @@ export default m => h`<div class="screen">
   ${m.list.length ? h`<section class="words list-${LIST[m.photo % 3]}"><h2>${t('todayList')}</h2>
     <ol>${m.list.map(x => h`<li><b>${x.name}</b><span>${x.goal}</span></li>`)}</ol>
     <button class="line" data-do="plan" aria-label="${t('todayList')}. ${t('viewAll')}">${t('viewAll')}</button></section>` : ''}
-  ${m.skills.length ? h`<section class="prints"><div class="prints-top"><h2>${t('tab-skills')}</h2><button class="line" data-do="skills" aria-label="${t('tab-skills')}. ${t('viewAll')}">${t('viewAll')}</button></div>
-    ${m.skills.map(x => h`<button data-do="skill" data-id="${x.path}">${pic(`skill-${x.path}`, 900, 1200, lazy)}<b>${x.name}</b><span class="break">${x.now}</span><span class="level">${x.level}</span></button>`)}</section>` : ''}
-  ${m.body ? h`<button class="stones" data-do="body">${pic('body-kettlebell', 1080, 1440, lazy)}<span class="stones-name">${t('tab-body')}</span>${m.weight ? h`<span class="kilos"><b>${m.weight}</b> ${t('kg')}</span><span>${m.weighed}</span>` : h`<span>${t('viewAll')}</span>`}</button>` : ''}
+  ${laptop.matches && m.list.length ? [weight(m), skills(m)] : [skills(m), weight(m)]}
   ${m.backup}`;

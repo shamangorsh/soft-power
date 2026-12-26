@@ -37,12 +37,12 @@ export default {
         ${kinds.length > 1 ? pills('metric', kinds.map(k => [k, t(`metric-${k}`)]), metric, 'four') : ''}${metric === 'max' ? h`<p class="muted">${t('estimateNote')}</p>` : ''}
         ${lineChart({ series: [{ name: t(`metric-${metric}`), color: '--c1', points: daily(chosen, metric) }], unit: t(UNIT[metric]), label: `${nameOf(e)}: ${t(`metric-${metric}`)}` })}` : h`<p class="empty">${t('noWorkouts')}</p>`}</section>
       ${skillCard()}
-      <section class="card"><div class="between"><h2>${t('weekSets')}</h2></div><div class="between">${glass('week', 'back', t('weekBefore'), addDays(w0, -7))}<b>${showDay(w0, language())} – ${showDay(addDays(w0, 6), language())}</b><button class="glass" data-do="week" data-id="${addDays(w0, 7)}" aria-label="${t('weekAfter')}" ${w0 >= monday(now) ? 'disabled' : ''}>${icon('next')}</button></div>
-        <div>${MUSCLES.map(x => { const goal = MAJOR.includes(x) ? r.major : r.minor, top = goal * 2; /* the target line stands in the middle of every bar */ return h`<div class="muscle"><span>${t(`muscle-${x}`)}</span><span class="target" aria-hidden="true"><i style="width:${Math.min(100, sets[x] / top * 100)}%"></i><u style="left:${Math.min(99, goal / top * 100)}%"></u></span><span>${num(sets[x], 1)} / ${goal}</span></div>`; })}</div>
+      <section class="card" data-side="wide"><div class="between"><h2>${t('weekSets')}</h2></div><div class="between">${glass('week', 'back', t('weekBefore'), addDays(w0, -7))}<b>${showDay(w0, language())} – ${showDay(addDays(w0, 6), language())}</b><button class="glass" data-do="week" data-id="${addDays(w0, 7)}" aria-label="${t('weekAfter')}" ${w0 >= monday(now) ? 'disabled' : ''}>${icon('next')}</button></div>
+        <div class="muscles">${MUSCLES.map(x => { const goal = MAJOR.includes(x) ? r.major : r.minor, top = goal * 2; /* the target line stands in the middle of every bar */ return h`<div class="muscle"><span>${t(`muscle-${x}`)}</span><span class="target" aria-hidden="true"><i style="width:${Math.min(100, sets[x] / top * 100)}%"></i><u style="left:${Math.min(99, goal / top * 100)}%"></u></span><span>${num(sets[x], 1)} / ${goal}</span></div>`; })}</div>
         <p class="muted">${t('weekSetsNote')}</p></section>
-      <section class="card">${calendar(m, done)}</section>
-      <section class="card"><h2>${t('records')}</h2>${records(ids)}</section>
-      <section class="card stack"><h2>${t('beginners')}</h2><p>${t('beginnersText')}</p><p><b>${t('beginnersNote')}</b></p><a href="https://pubmed.ncbi.nlm.nih.gov/17313289/" target="_blank" rel="noopener">${t('openStudy')}</a></section>`;
+      <section class="card" data-side="right">${calendar(m, done)}</section>
+      <section class="card" data-side="right"><h2>${t('records')}</h2>${records(ids)}</section>
+      <section class="card stack" data-side="right"><h2>${t('beginners')}</h2><p>${t('beginnersText')}</p><p><b>${t('beginnersNote')}</b></p><a href="https://pubmed.ncbi.nlm.nih.gov/17313289/" target="_blank" rel="noopener">${t('openStudy')}</a></section>`;
   },
   field(name, value) { if (name === 'exercise') { chosen = value; metric = null; draw(); } },
   act(name, el) {

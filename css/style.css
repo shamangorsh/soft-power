@@ -62,7 +62,7 @@ main[data-cover=library] { --cover: url(../img/covers/library.webp); } main[data
 .card a, .links a { display: inline-flex; align-items: center; min-height: 48px; } .links li + li { border-top: 1px solid var(--line); } .links a { width: 100%; padding: 12px 0; }
 /* bottom menu: words on milk glass */
 .bar { position: fixed; z-index: 5; inset: auto 0 0; display: grid; grid-template-columns: repeat(5, auto); justify-content: space-between; max-width: 480px; margin: 0 auto; padding: 0 10px env(safe-area-inset-bottom); background: color-mix(in srgb, var(--page) 84%, transparent); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); } .bar[hidden] { display: none; }
-.bar .icon { display: none; } .bar a { position: relative; display: grid; place-items: center; align-content: center; min-width: 48px; min-height: 56px; padding: 0 4px; font-size: 12.500px; font-weight: 480; color: var(--soft); text-decoration: none; }
+.bar .icon, .bar .more, .bar .brand { display: none; } .bar a { position: relative; display: grid; place-items: center; align-content: center; min-width: 48px; min-height: 56px; padding: 0 4px; font-size: 12.500px; font-weight: 480; color: var(--soft); text-decoration: none; }
 .bar a[aria-current] { font-weight: 750; color: var(--wine); } .bar a[aria-current]::after { content: ''; position: absolute; bottom: 9px; width: 4px; height: 4px; border-radius: 50%; background: currentColor; }
 
 /* ---------- buttons ---------- */

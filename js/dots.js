@@ -32,7 +32,7 @@ export async function dotted(title, oneLine = false) {
   const step = Math.max(2.2, size / (set('--dot-rows') || 28)), pad = Math.ceil(size * .5), box = title.getBoundingClientRect();
   const w = Math.ceil(box.width + pad * 2), h = Math.ceil(box.height + pad * 2), k = cell / step; // k: small steps in one css pixel
   const plan = document.createElement('canvas'); plan.width = Math.ceil(w * k); plan.height = Math.ceil(h * k);
-  const p = plan.getContext('2d', { willReadFrequently: true }), W = plan.width, H = plan.height;
+  const p = plan.getContext('2d', { willReadFrequently: true }), W = plan.width, H = plan.height; if (!W || !H) return; // the page changed at this moment: nothing to draw
   p.scale(k, k); p.font = font; p.letterSpacing = css.letterSpacing === 'normal' ? '0px' : css.letterSpacing; p.textBaseline = 'alphabetic';
   p.lineWidth = size * set('--dot-bold'); p.lineJoin = 'round'; // a thin script font can get thicker lines
   for (const line of linesOf(node)) {

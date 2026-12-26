@@ -41,10 +41,10 @@ export default {
         ${pills('range', [['1m', t('range1')], ['3m', t('range3')], ['1y', t('range12')], ['all', t('rangeAll')]], range, 'four')}
         ${lineChart({ unit: t('kg'), label: t('weight'), series: [{ name: t('dayPoint'), color: '--c2', points: shown, line: false }, { name: t('average7'), color: '--c1', points: average.filter(x => x.date >= start), dots: false, wide: 3 }] })}
         ${list('weight').length ? h`<button class="link" data-do="weights">${t('allEntries')}</button>` : ''}` : ''}<p class="muted">${t('weightNote')}</p></section>
-      ${now ? checkCard(now, before) : h`<section class="card stack"><div class="figures">${figure('front', {}, '')}${figure('back', {}, '')}</div><h2>${t('bodyCheck')}</h2><p>${t('bodyCheckText')}</p><button class="main" data-do="new-check">${t('addCheck')}</button></section>`}
+      ${now ? checkCard(now, before) : h`<section class="card stack" data-side="right"><div class="figures">${figure('front', {}, '')}${figure('back', {}, '')}</div><h2>${t('bodyCheck')}</h2><p>${t('bodyCheckText')}</p><button class="main" data-do="new-check">${t('addCheck')}</button></section>`}
       ${checks.length > 1 ? compare(checks) : ''}
-      <section class="card"><p>${t('machineNote')}</p></section>
-      <section class="card stack"><h2>${t('tape')}</h2>${tape.length ? tapeTable(tape) : h`<p class="muted">${t('tapeText')}</p>`}<button class="soft" data-do="new-tape">${icon('plus')}${t('addTape')}</button></section>
+      <section class="card" data-side="right"><p>${t('machineNote')}</p></section>
+      <section class="card stack" data-side="right"><h2>${t('tape')}</h2>${tape.length ? tapeTable(tape) : h`<p class="muted">${t('tapeText')}</p>`}<button class="soft" data-do="new-tape">${icon('plus')}${t('addTape')}</button></section>
       <section class="card stack"><h2>${t('photos')}</h2><p class="muted">${t('photosText')}</p><div id="photos"></div><button class="soft" data-do="add-photo">${icon('plus')}${t('addPhoto')}</button><input type="file" accept="image/*" data-field="photo" hidden></section>`;
   },
   after() { loadPhotos(); },
@@ -85,7 +85,7 @@ function checkCard(now, before) {
       ${pills('part', [['muscle', t('partMuscle')], ['fat', t('partFat')]], part)}
       <div class="figures">${figure('front', values, t('nowKg'))}${figure('back', changes, before ? t('changeSince', showDay(before.date, language())) : t('changeLater'))}</div>
       ${some ? h`<details><summary>${t('showTable')}</summary><table><thead><tr><th></th><th>${t('kg')}</th><th>${t('changeShort')}</th></tr></thead><tbody>${PARTS.map(k => h`<tr><td>${t(`part-${k}`)}</td><td>${values[k] ?? '–'}</td><td>${changes[k] ?? '–'}</td></tr>`)}</tbody></table></details>` : h`<p class="tiny">${t('noParts')}</p>`}</section>
-    <section class="card stack"><h2>${t('whatIsIn')}</h2>${p.rest !== null ? h`<div class="parts-bar" role="img" aria-label="${t('partMuscle')} ${p.muscle}%, ${t('partFat')} ${p.fat}%, ${t('partRest')} ${p.rest}%"><i style="flex:${p.muscle};background:var(--c1)"></i><i style="flex:${p.fat};background:var(--c2)"></i><i style="flex:${p.rest};background:var(--line)"></i></div>
+    <section class="card stack" data-side="right"><h2>${t('whatIsIn')}</h2>${p.rest !== null ? h`<div class="parts-bar" role="img" aria-label="${t('partMuscle')} ${p.muscle}%, ${t('partFat')} ${p.fat}%, ${t('partRest')} ${p.rest}%"><i style="flex:${p.muscle};background:var(--c1)"></i><i style="flex:${p.fat};background:var(--c2)"></i><i style="flex:${p.rest};background:var(--line)"></i></div>
       <div class="legend"><span><i style="background:var(--c1)"></i>${t('partMuscle')} <b>${num(p.muscle, 1)}%</b></span><span><i style="background:var(--c2)"></i>${t('partFat')} <b>${num(p.fat, 1)}%</b></span><span><i style="background:var(--line)"></i>${t('partRest')} <b>${num(p.rest, 1)}%</b></span></div><p class="muted">${t('restText')}</p>` : h`<p class="muted">${t(p.fat !== null && p.muscle !== null ? 'checkNumbers' : 'needThree')}</p>`}
       ${rows.length ? h`<table><thead><tr><th></th><th>${t('now')}</th><th>${t('changeShort')}</th></tr></thead><tbody>${rows.map(([k, v, o, u]) => h`<tr><td>${t(`m-${k}`)}</td><td>${num(v, 1)} ${u}</td><td>${change(v, o) ?? '–'}</td></tr>`)}</tbody></table>` : ''}
       <button class="main" data-do="new-check">${icon('plus')}${t('addCheck')}</button><button class="soft" data-do="checks">${t('allChecks')}</button></section>`;
@@ -98,7 +98,7 @@ function compare(checks) {
   const choose = (id, now) => h`<label class="field">${t(id === 'a' ? 'firstCheck' : 'secondCheck')}<select data-field="${id}">${checks.map(c => h`<option value="${c.id}" ${c === now ? 'selected' : ''}>${showDay(c.date, language(), language() === 'ru' ? { day: '2-digit', month: '2-digit', year: '2-digit' } : { day: 'numeric', month: 'short', year: '2-digit' })}</option>`)}</select></label>`;
   const kg = name => `${name}, ${t('kg')}`, main = [line(kg(t('m-weight')), c => c.weight), line(t('m-fatPct'), fatPercent), line(kg(t('m-fatKg')), c => c.fatKg), line(t('m-musclePct'), c => musclePercent(c.muscle ?? null, c.weight)), line(kg(t('m-muscle')), c => c.muscle)].filter(Boolean);
   const parts = ['muscle', 'fat'].map(what => [what, PARTS.map(k => line(t(`part-${k}`), c => partValue(c, k, what))).filter(Boolean)]).filter(([, rows]) => rows.length);
-  return h`<section class="card stack"><h2>${t('compare')}</h2><div class="pair">${choose('a', x)}${choose('b', y)}</div>${table(main)}
+  return h`<section class="card stack" data-side="right"><h2>${t('compare')}</h2><div class="pair">${choose('a', x)}${choose('b', y)}</div>${table(main)}
     ${parts.length ? h`<details><summary>${t('partsTitle')}</summary>${parts.map(([what, rows]) => h`<h3 class="over-table">${kg(t(what === 'fat' ? 'partFat' : 'partMuscle'))}</h3>${table(rows)}`)}</details>` : ''}</section>`;
 }
 

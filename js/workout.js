@@ -1,5 +1,5 @@
 // The workout: one exercise on the screen, big buttons, every set is saved at once
-import { h, icon, glass, stepper, readNumber, sheet, ask, toast, picture, thumb, nameOf, art, pills } from './ui.js';
+import { h, icon, glass, stepper, readNumber, sheet, ask, toast, picture, thumb, nameOf, art, pills, laptop } from './ui.js';
 import { t, num, exTips, exName, language } from './text.js';
 import { people, openWorkout, saveWorkout, exercise, get, remove, makeItem, limits, allExercises, sessions, stepOf, rules } from './store.js';
 import { alternatives, AREAS } from './exercises.js';
@@ -10,7 +10,7 @@ import { startRest, addRest, stopRest, restBar, restNow, holdTimer, keepScreen, 
 import { levelUps } from './levels.js';
 import { exerciseSheet } from './progress.js';
 import { dotted } from './dots.js';
-import { restOf } from './petals.js';
+import { restOf, photoOf } from './petals.js';
 import { draw, drawDock, open } from './app.js';
 
 // A skill workout has its own short warm-up
@@ -93,7 +93,7 @@ export default {
     if (!w.end) keepScreen(true);
     if (w.pos >= w.items.length) w.pos = w.items.length - 1;
     const i = itemNow(w);
-    const top = h`<header class="top">${glass('leave', 'back', t('back'))}<button class="title-pill" data-do="all">${t('dayName', w.name)}${w.end ? ` · ${showDay(w.date, language())}` : i ? ` · ${w.pos + 1}/${w.items.length}` : ''}</button>${glass('finish', 'check', t('finish'))}</header>
+    const top = h`<header class="top">${glass('leave', 'back', t('back'))}<button class="title-pill" data-do="all">${t('dayName', w.name)}${w.end ? ` · ${showDay(w.date, language())}` : i ? ` · ${w.pos + 1}/${w.items.length}` : ''}</button>${laptop.matches ? h`<button class="glass finish" data-do="finish">${icon('check')}${t('finish')}</button>` : glass('finish', 'check', t('finish'))}</header>
       <div class="steps" aria-hidden="true">${w.items.map((x, n) => h`<i class="${n === w.pos ? 'now' : finishedItem(x) ? 'done' : ''}"></i>`)}</div>`;
     if (!i) return h`${top}${warmUp(w)}`;
     const e = exercise(i.ex) ?? { id: i.ex, main: [], own: true, name: i.name ?? i.ex, tips: [] }, active = activeSet(i);
@@ -166,7 +166,7 @@ export default {
     if (name === 'edit') editing = editing === Number(id) ? null : Number(id);
     if (name === 'set') {
       const n = activeSet(i), s = i.log[n];
-      if (i.type === 'weight' && s.w === null) return toast(t('needWeight'));
+      if (i.type === 'weight' && s.w === null) { if (laptop.matches) document.querySelector('.set.now [data-field^="w."]')?.focus(); return toast(t('needWeight')); }
       if (i.type === 'hold' ? !s.s : !s.r) return toast(t('needNumber'));
       const fresh = !s.done;
       s.done = true; s.at ??= Date.now(); editing = null;
@@ -312,7 +312,7 @@ async function finish(w) {
 export const recordText = r => t(`record-${r.kind}`, num(r.value, 1));
 function summaryView(w) {
   const count = w.items.reduce((n, i) => n + i.log.length, 0), kg = w.items.reduce((n, i) => n + (i.type === 'weight' ? i.log.reduce((m, s) => m + (s.w ?? 0) * (s.r ?? 0) * (i.side ? 2 : 1), 0) : 0), 0);
-  return h`<section class="cheer"><img src="img/petals/${people() === 'woman' ? `poster-rest-${restOf()}-far` : 'shadow-man'}.jpg" alt=""><h1>${t('wellDone')}</h1><p>${t('dayName', w.name)} · ${showDay(w.date, language())}</p></section>
+  return h`<section class="cheer"><img src="${photoOf(people() === 'woman' ? `poster-rest-${restOf()}-far` : 'shadow-man')}" alt=""><h1>${t('wellDone')}</h1><p>${t('dayName', w.name)} · ${showDay(w.date, language())}</p></section>
     <div class="pair"><section class="card"><span>${t('time')}</span><span class="big">${num(Math.max(1, Math.round((w.end - w.start) / 60000)))}<small>${t('min')}</small></span></section><section class="card"><span>${t('setsDone')}</span><span class="big">${num(count)}</span></section></div>
     ${kg ? h`<section class="card between"><span>${t('volume')}</span><b class="num">${num(kg, 0)} ${t('kg')}</b></section>` : ''}
     <section class="card"><h2>${t('newRecords')}</h2>${w.records.length ? h`<div class="list">${[...new Set(w.records.map(r => r.ex))].map(ex => { const all = w.records.filter(r => r.ex === ex); return h`<div class="item">${icon('star')}<span class="grow"><b>${exName(ex, all[0].name ? { name: all[0].name } : null)}</b>${all.map(r => h`<span class="muted">${recordText(r)}</span>`)}</span></div>`; })}</div>` : h`<p class="muted">${t('noRecords')}</p>`}</section>${levelUps()}`;
